@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Inventario - Gestión de Equipos</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --primary-color: #1e3a8a;
+            --secondary-color: #3b82f6;
+            --accent-color: #60a5fa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        /* Sidebar Estilo Institucional */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: linear-gradient(180deg, var(--primary-color) 0%, #0f172a 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-brand {
+            text-align: center;
+            padding: 0 20px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-brand h4 {
+            font-weight: 600;
+            margin-top: 10px;
+            font-size: 1.1rem;
+        }
+
+        .sidebar-brand i {
+            font-size: 2.5rem;
+            color: var(--accent-color);
+        }
+
+        .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 15px 25px;
+            margin: 5px 15px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .nav-link i {
+            font-size: 1.2rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        /* Cards de Métricas */
+        .metric-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .metric-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .metric-label {
+            color: #64748b;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Cards de Sección */
+        .section-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .section-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-body {
+            padding: 25px;
+        }
+
+        /* Tablas */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .custom-table thead th {
+            background: #f8fafc;
+            color: var(--primary-color);
+            font-weight: 600;
+            padding: 15px;
+            border-bottom: 2px solid #e2e8f0;
+            white-space: nowrap;
+        }
+
+        .custom-table tbody td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        .custom-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        /* Formularios */
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.15);
+        }
+
+        .btn-custom {
+            border-radius: 10px;
+            padding: 12px 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            color: white;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(59, 130, 246, 0.4);
+            color: white;
+        }
+
+        .btn-success-custom {
+            background: linear-gradient(135deg, #059669, #10b981);
+            border: none;
+            color: white;
+        }
+
+        .btn-danger-custom {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            border: none;
+            color: white;
+        }
+
+        /* Badges */
+        .badge-estado {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .badge-asignado {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-libre {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-mantenimiento {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* Animaciones */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Alertas */
+        .alert-floating {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        /* Buscador */
+        .search-box {
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .search-box input {
+            padding-left: 45px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+        /* Loading */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Estadísticas visuales */
+        .stat-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .stat-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary-color), var(--accent-color));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-brand">
+            <i class="bi bi-building"></i>
+            <h4>Sistema de Inventario</h4>
+            <small class="text-white-50">Gestión de Equipos Tecnológicos</small>
+        </div>
+        
+        <div class="nav flex-column mt-3">
+            <a href="#" class="nav-link active" onclick="showSection('dashboard')">
+                <i class="bi bi-speedometer2"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-link" onclick="showSection('funcionarios')">
+                <i class="bi bi-people-fill"></i>
+                <span>Funcionarios</span>
+            </a>
+            <a href="#" class="nav-link" onclick="showSection('equipos')">
+                <i class="bi bi-pc-display"></i>
+                <span>Equipos</span>
+            </a>
+            <a href="#" class="nav-link" onclick="showSection('asignaciones')">
+                <i class="bi bi-link-45deg"></i>
+                <span>Asignaciones</span>
+            </a>
+        </div>
+
+        <div class="mt-auto px-4 pb-3 position-absolute bottom-0 w-100">
+            <small class="text-white-50 d-block mb-2">v1.0.0</small>
+            <div class="d-flex align-items-center gap-2 text-white-50">
+                <i class="bi bi-shield-check"></i>
+                <small>Sistema Seguro</small>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        
+        <!-- SECCIÓN DASHBOARD -->
+        <section id="dashboard" class="fade-in">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold text-dark mb-1">Dashboard</h2>
+                    <p class="text-muted mb-0">Resumen general del inventario</p>
+                </div>
+                <div class="text-end">
+                    <small class="text-muted d-block">Última actualización</small>
+                    <span id="lastUpdate" class="fw-semibold">--</span>
+                </div>
+            </div>
+
+            <!-- Métricas -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="metric-card">
+                        <div class="metric-icon bg-primary bg-opacity-10 text-primary">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <div class="metric-value" id="totalFuncionarios">0</div>
+                        <div class="metric-label">Total Funcionarios</div>
+                        <div class="stat-bar">
+                            <div class="stat-fill" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="metric-card">
+                        <div class="metric-icon bg-info bg-opacity-10 text-info">
+                            <i class="bi bi-pc-display"></i>
+                        </div>
+                        <div class="metric-value" id="totalEquipos">0</div>
+                        <div class="metric-label">Total Equipos</div>
+                        <div class="stat-bar">
+                            <div class="stat-fill" id="barEquipos" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="metric-card">
+                        <div class="metric-icon bg-success bg-opacity-10 text-success">
+                            <i class="bi bi-check-circle-fill"></i>
+                        </div>
+                        <div class="metric-value" id="equiposAsignados">0</div>
+                        <div class="metric-label">Equipos Asignados</div>
+                        <div class="stat-bar">
+                            <div class="stat-fill bg-success" id="barAsignados" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="metric-card">
+                        <div class="metric-icon bg-warning bg-opacity-10 text-warning">
+                            <i class="bi bi-laptop"></i>
+                        </div>
+                        <div class="metric-value" id="equiposLibres">0</div>
+                        <div class="metric-label">Equipos Libres</div>
+                        <div class="stat-bar">
+                            <div class="stat-fill bg-warning" id="barLibres" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráfico simple y tabla resumen -->
+            <div class="row g-4">
+                <div class="col-md-8">
+                    <div class="section-card h-100">
+                        <div class="section-header">
+                            <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Últimas Asignaciones</h5>
+                            <button class="btn btn-light btn-sm" onclick="showSection('asignaciones')">
+                                Ver todas
+                            </button>
+                        </div>
+                        <div class="section-body">
+                            <div class="table-container">
+                                <table class="custom-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Funcionario</th>
+                                            <th>Equipo</th>
+                                            <th>Tipo</th>
+                                            <th>Fecha</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="ultimasAsignaciones">
+                                        <tr><td colspan="4" class="text-center text-muted py-4">Cargando...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="section-card h-100">
+                        <div class="section-header">
+                            <h5 class="mb-0"><i class="bi bi-pie-chart-fill me-2"></i>Distribución</h5>
+                        </div>
+                        <div class="section-body">
+                            <canvas id="distribucionChart" width="300" height="300"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN FUNCIONARIOS -->
+        <section id="funcionarios" class="d-none fade-in">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold text-dark mb-1">Gestión de Funcionarios</h2>
+                    <p class="text-muted mb-0">Registro y administración de personal</p>
+                </div>
+                <button class="btn btn-primary-custom btn-custom" data-bs-toggle="modal" data-bs-target="#modalFuncionario">
+                    <i class="bi bi-plus-lg me-2"></i>Nuevo Funcionario
+                </button>
+            </div>
+
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="d-flex align-items-center gap-3">
+                        <h5 class="mb-0">Lista de Funcionarios</h5>
+                        <div class="search-box">
+                            <i class="bi bi-search"></i>
+                            <input type="text" class="form-control" id="searchFuncionarios" placeholder="Buscar funcionario..." onkeyup="filterTable('tablaFuncionarios', this.value)">
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-light btn-sm" onclick="exportarExcel('funcionarios')">
+                            <i class="bi bi-file-earmark-excel me-1"></i> Excel
+                        </button>
+                        <button class="btn btn-light btn-sm" onclick="exportarPDF('funcionarios')">
+                            <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+                        </button>
+                    </div>
+                </div>
+                <div class="section-body">
+                    <div class="table-container">
+                        <table class="custom-table" id="tablaFuncionarios">
+                            <thead>
+                                <tr>
+                                    <th>Nombre Completo</th>
+                                    <th>Cargo</th>
+                                    <th>Área</th>
+                                    <th>Fecha Registro</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="listaFuncionarios">
+                                <tr><td colspan="5" class="text-center text-muted py-4">Cargando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN EQUIPOS -->
+        <section id="equipos" class="d-none fade-in">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold text-dark mb-1">Gestión de Equipos</h2>
+                    <p class="text-muted mb-0">Inventario de equipos tecnológicos</p>
+                </div>
+                <button class="btn btn-primary-custom btn-custom" data-bs-toggle="modal" data-bs-target="#modalEquipo">
+                    <i class="bi bi-plus-lg me-2"></i>Nuevo Equipo
+                </button>
+            </div>
+
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="d-flex align-items-center gap-3">
+                        <h5 class="mb-0">Lista de Equipos</h5>
+                        <div class="search-box">
+                            <i class="bi bi-search"></i>
+                            <input type="text" class="form-control" id="searchEquipos" placeholder="Buscar equipo..." onkeyup="filterTable('tablaEquipos', this.value)">
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-light btn-sm" onclick="exportarExcel('equipos')">
+                            <i class="bi bi-file-earmark-excel me-1"></i> Excel
+                        </button>
+                        <button class="btn btn-light btn-sm" onclick="exportarPDF('equipos')">
+                            <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+                        </button>
+                    </div>
+                </div>
+                <div class="section-body">
+                    <div class="table-container">
+                        <table class="custom-table" id="tablaEquipos">
+                            <thead>
+                                <tr>
+                                    <th>Tipo</th>
+                                    <th>Nombre/Modelo</th>
+                                    <th>IP</th>
+                                    <th>MAC</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="listaEquipos">
+                                <tr><td colspan="6" class="text-center text-muted py-4">Cargando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN ASIGNACIONES -->
+        <section id="asignaciones" class="d-none fade-in">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold text-dark mb-1">Asignaciones</h2>
+                    <p class="text-muted mb-0">Vinculación de equipos con funcionarios</p>
+                </div>
+                <button class="btn btn-primary-custom btn-custom" data-bs-toggle="modal" data-bs-target="#modalAsignacion">
+                    <i class="bi bi-plus-lg me-2"></i>Nueva Asignación
+                </button>
+            </div>
+
+            <div class="section-card">
+                <div class="section-header">
+                    <div class="d-flex align-items-center gap-3">
+                        <h5 class="mb-0">Historial de Asignaciones</h5>
+                        <div class="search-box">
+                            <i class="bi bi-search"></i>
+                            <input type="text" class="form-control" id="searchAsignaciones" placeholder="Buscar asignación..." onkeyup="filterTable('tablaAsignaciones', this.value)">
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-light btn-sm" onclick="exportarExcel('asignaciones')">
+                            <i class="bi bi-file-earmark-excel me-1"></i> Excel
+                        </button>
+                        <button class="btn btn-light btn-sm" onclick="exportarPDF('asignaciones')">
+                            <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+                        </button>
+                    </div>
+                </div>
+                <div class="section-body">
+                    <div class="table-container">
+                        <table class="custom-table" id="tablaAsignaciones">
+                            <thead>
+                                <tr>
+                                    <th>Funcionario</th>
+                                    <th>Equipo Asignado</th>
+                                    <th>Tipo</th>
+                                    <th>Fecha Asignación</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="listaAsignaciones">
+                                <tr><td colspan="5" class="text-center text-muted py-4">Cargando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL: Nuevo Funcionario -->
+    <div class="modal fade" id="modalFuncionario" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title"><i class="bi bi-person-plus me-2"></i>Registrar Funcionario</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="formFuncionario">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Nombre *</label>
+                                <input type="text" class="form-control" id="funcNombre" required placeholder="Ej: Juan">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Apellido *</label>
+                                <input type="text" class="form-control" id="funcApellido" required placeholder="Ej: Pérez">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Cargo *</label>
+                                <input type="text" class="form-control" id="funcCargo" required placeholder="Ej: Analista">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Área *</label>
+                                <select class="form-select" id="funcArea" required>
+                                    <option value="">Seleccione...</option>
+                                    <option value="Tecnología">Tecnología</option>
+                                    <option value="Administración">Administración</option>
+                                    <option value="Recursos Humanos">Recursos Humanos</option>
+                                    <option value="Finanzas">Finanzas</option>
+                                    <option value="Operaciones">Operaciones</option>
+                                    <option value="Legal">Legal</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary-custom btn-custom" onclick="guardarFuncionario()">
+                        <span id="btnSaveFunc">Guardar Funcionario</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Nuevo Equipo -->
+    <div class="modal fade" id="modalEquipo" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title"><i class="bi bi-pc-display me-2"></i>Registrar Equipo</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="formEquipo">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Tipo de Equipo *</label>
+                                <select class="form-select" id="equipoTipo" required>
+                                    <option value="">Seleccione...</option>
+                                    <option value="Computadora">Computadora</option>
+                                    <option value="Laptop">Laptop</option>
+                                    <option value="Impresora">Impresora</option>
+                                    <option value="Teléfono">Teléfono IP</option>
+                                    <option value="Tablet">Tablet</option>
+                                    <option value="Monitor">Monitor</option>
+                                    <option value="Otro">Otro</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Nombre/Modelo *</label>
+                                <input type="text" class="form-control" id="equipoNombre" required placeholder="Ej: Dell OptiPlex 7090">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Dirección IP</label>
+                                <input type="text" class="form-control" id="equipoIP" placeholder="Ej: 192.168.1.100" pattern="^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Dirección MAC *</label>
+                                <input type="text" class="form-control" id="equipoMAC" required placeholder="Ej: AA:BB:CC:DD:EE:FF" pattern="^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$">
+                                <small class="text-muted">Formato: AA:BB:CC:DD:EE:FF</small>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Estado *</label>
+                                <select class="form-select" id="equipoEstado" required>
+                                    <option value="Libre">Libre</option>
+                                    <option value="Asignado">Asignado</option>
+                                    <option value="Mantenimiento">En Mantenimiento</option>
+                                    <option value="Baja">De Baja</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary-custom btn-custom" onclick="guardarEquipo()">
+                        <span id="btnSaveEquipo">Guardar Equipo</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Nueva Asignación -->
+    <div class="modal fade" id="modalAsignacion" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title"><i class="bi bi-link-45deg me-2"></i>Crear Asignación</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="formAsignacion">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Funcionario *</label>
+                                <select class="form-select" id="asigFuncionario" required>
+                                    <option value="">Cargando funcionarios...</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Equipo Disponible *</label>
+                                <select class="form-select" id="asigEquipo" required>
+                                    <option value="">Cargando equipos...</option>
+                                </select>
+                                <small class="text-muted">Solo se muestran equipos con estado "Libre"</small>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary-custom btn-custom" onclick="guardarAsignacion()">
+                        <span id="btnSaveAsig">Crear Asignación</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alertas Flotantes -->
+    <div id="alertContainer"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script src="app.js"></script>
+</body>
+</html>
